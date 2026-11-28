@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101715">
+<title>WTO: Rhino City Turks — v0.3.0 Alpha</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101715;color:#eef3ed;font-family:system-ui,Arial;touch-action:none}
+body{width:100vw;height:100vh;height:100dvh}
+#wrap{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:#101715;overflow:hidden}
+#top{height:clamp(34px,6vh,48px);flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:0 max(10px,env(safe-area-inset-left));background:#171f1b;border-bottom:1px solid #34443a;font-size:clamp(10px,1.8vw,13px);letter-spacing:.4px;z-index:2}
+#top b{color:#9be18b}#game{display:block;flex:1 1 auto;min-height:0;width:100%;height:0;background:#29342d}
+#bottom{height:clamp(76px,17vh,112px);flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:5px max(14px,env(safe-area-inset-right)) 5px max(14px,env(safe-area-inset-left));background:#141b17;border-top:1px solid #34443a;z-index:2}
+.pad{position:relative;width:clamp(100px,19vw,132px);height:clamp(65px,13vh,86px);flex:0 0 auto}.key{position:absolute;width:34%;height:42%;border-radius:9px;background:#2b3930;border:1px solid #5a735e;color:white;font-size:clamp(14px,3vw,19px);display:grid;place-items:center;user-select:none;touch-action:none}
+#up{left:33%;top:0}#down{left:33%;bottom:0}#left{left:0;top:29%}#right{right:0;top:29%}
+.actions{display:flex;gap:7px;align-items:center}.act{border:1px solid #66846a;background:#243d2a;color:#f3fff1;border-radius:11px;padding:clamp(9px,2vh,14px) clamp(10px,2vw,16px);font-weight:800;font-size:clamp(10px,2vw,13px);min-width:65px;touch-action:manipulation}
+#hint{position:absolute;left:50%;top:calc(clamp(34px,6vh,48px) + 7px);transform:translateX(-50%);background:#101715dd;border:1px solid #506657;border-radius:10px;padding:6px 10px;font-size:clamp(10px,1.8vw,12px);max-width:90%;text-align:center;pointer-events:none;z-index:1;white-space:nowrap}
+#overlay{position:absolute;inset:0;background:#07100ddd;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;z-index:10}
+.panel{width:min(480px,94vw);max-height:90%;overflow:auto;border:1px solid #54705c;background:#111b17f5;border-radius:18px;padding:clamp(17px,4vw,26px);box-shadow:0 15px 50px #0009}
+.panel h1{font-size:clamp(25px,7vw,40px);line-height:1.03;margin:0 0 7px;color:#9ee58d}.panel h1 span{color:#e9eee9}.panel p{color:#c4d0c6;font-size:13px;line-height:1.45}
+.mainbtn{background:#8bcf79;color:#102014;border:0;border-radius:12px;padding:12px 23px;font-weight:900;font-size:15px;margin:4px}
+.secondary{background:#283a30;color:#eff8ed;border:1px solid #66806a;border-radius:11px;padding:10px 16px;font-weight:750;margin:4px}
+#toast{position:absolute;bottom:calc(clamp(76px,17vh,112px) + 10px);left:50%;transform:translateX(-50%);background:#101715ed;border:1px solid #58705d;border-radius:12px;padding:8px 12px;font-size:12px;max-width:90%;text-align:center;display:none;z-index:4}
+#quest{position:absolute;top:calc(clamp(34px,6vh,48px) + 42px);left:10px;max-width:min(270px,65vw);background:#111b17e8;border:1px solid #718d68;border-radius:10px;padding:8px 10px;display:none;z-index:2;text-align:left}
+#quest strong{display:block;color:#a5e693;font-size:11px}#quest span{font-size:12px}
+.setting{display:block;text-align:left;margin:14px 0;color:#e4eee3;font-size:13px}.setting input{width:100%;accent-color:#8bcf79;margin-top:7px}
+#topright{display:flex;align-items:center;gap:7px}#settingsBtn{background:#29382e;border:1px solid #526b57;color:#edf5ec;border-radius:8px;padding:5px 8px;font-size:12px}
+@media (orientation:portrait){#wrap:after{content:"Daha iyi oynanış için telefonu yatay çevir.";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#101715e8;border:1px solid #8bcf79;border-radius:12px;padding:12px 16px;text-align:center;z-index:5;pointer-events:none;font-size:13px}}
+@media (display-mode:fullscreen){#top{padding-top:env(safe-area-inset-top)}}
+</style>
+</head>
+<body>
+<div id="wrap">
+ <div id="top"><b>WTO: RHINO CITY TURKS</b><div id="topright"><span>v0.3.0 Alpha</span><span id="money">₺ 250</span><button id="settingsBtn">⚙ AYARLAR</button></div></div>
+ <canvas id="game"></canvas>
+ <div id="hint">Yön tuşlarıyla dolaş • Yaklaşınca etkileşim seçeneği çıkar</div>
+ <div id="quest"><strong>GÖREV 1 — MAHALLEYE HOŞ GELDİN</strong><span>Mert'i bul ve onunla sohbet et.</span></div>
+ <div id="toast"></div>
+ <div id="bottom">
+  <div class="pad"><div class="key" id="up">▲</div><div class="key" id="down">▼</div><div class="key" id="left">◀</div><div class="key" id="right">▶</div></div>
+  <div class="actions"><button class="act" id="phoneBtn">TELEFON</button><button class="act" id="run">KOŞ</button><button class="act" id="interact">ETKİLEŞ</button></div>
+ </div>
+</div>
+<div id="phoneOverlay" style="display:none;position:absolute;inset:0;background:#050907dd;z-index:12;align-items:center;justify-content:center;padding:12px"><div class="panel" id="phonePanel"><h1>AYTİGİN'İN TELEFONU</h1><p id="phoneInfo">Görevler ve kayıt</p><div id="phoneBody"></div><button class="mainbtn" id="closePhone">KAPAT</button></div></div>
+<div id="overlay"><div class="panel" id="startPanel">
+ <h1>WTO:<br><span>RHINO CITY TURKS</span></h1>
+ <p><b>Sürüm 0.3.0 Alpha — Hikâye Altyapısı</b><br>30 ana görevlik hikâye iskeleti, telefon menüsü ve kayıt sistemi denemesi.</p>
+ <button class="mainbtn" id="play">TAM EKRAN OYNA</button><br>
+ <button class="secondary" id="startSettings">AYARLAR</button>
+</div></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const overlay=document.getElementById('overlay'),toast=document.getElementById('toast'),moneyEl=document.getElementById('money');
+let W=0,H=0,dpr=1,playing=false,money=250,vehicleMode=false,run=false,near=null,questDone=false,currentMission=0,completedMissions=[];
+const world={w:2200,h:1600},player={x:420,y:470},camera={x:0,y:0},keys={up:false,down:false,left:false,right:false};
+let audioCtx=null,musicGain=null,sfxGain=null,musicTimer=null,musicStep=0,musicOn=true,sfxOn=true,musicVol=.25,sfxVol=.65;
+const topH=()=>document.getElementById('top').getBoundingClientRect().height;
+function resize(){const r=canvas.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;canvas.width=Math.max(1,Math.floor(W*dpr));canvas.height=Math.max(1,Math.floor(H*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);}
+new ResizeObserver(resize).observe(canvas);window.addEventListener('resize',resize);resize();
+function say(t){toast.textContent=t;toast.style.display='block';clearTimeout(say.timer);say.timer=setTimeout(()=>toast.style.display='none',2500);}
+function audioStart(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)();musicGain=audioCtx.createGain();sfxGain=audioCtx.createGain();musicGain.gain.value=musicOn?musicVol:0;sfxGain.gain.value=sfxOn?sfxVol:0;musicGain.connect(audioCtx.destination);sfxGain.connect(audioCtx.destination);startMusic();}if(audioCtx.state==='suspended')audioCtx.resume();}
+function tone(freq,dur,type='sine',vol=.12,when=0,dest=sfxGain){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,audioCtx.currentTime+when);g.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),audioCtx.currentTime+when+.025);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+when+dur);o.connect(g);g.connect(dest);o.start(audioCtx.currentTime+when);o.stop(audioCtx.currentTime+when+dur+.03);}
+function startMusic(){if(musicTimer)return;const notes=[196,246.94,293.66,246.94,174.61,220,261.63,220,196,246.94,329.63,293.66,174.61,220,293.66,246.94];musicTimer=setInterval(()=>{if(!audioCtx||!musicOn)return;let n=notes[musicStep++%notes.length];tone(n,.34,'triangle',.045,0,musicGain);tone(n/2,.48,'sine',.035,0,musicGain);},390);}
+function voice(){if(!audioCtx)return;tone(390,.07,'square',.07);tone(520,.06,'square',.055,.09);}
+function rounded(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
+const roads=[{x:0,y:330,w:2200,h:150},{x:0,y:900,w:2200,h:150},{x:650,y:0,w:150,h:1600},{x:1450,y:0,w:150,h:1600}];
+const buildings=[
+{x:100,y:90,w:260,h:180,name:'APARTMANLAR',c:'#a47f68'},{x:420,y:90,w:170,h:180,name:'BERBER',c:'#b58c55',shop:true},{x:900,y:80,w:300,h:190,name:'CAMİ',c:'#d8d0b5',mosque:true},{x:1710,y:80,w:350,h:200,name:'SANAYİ',c:'#788b79'},
+{x:100,y:580,w:300,h:220,name:'BİNALAR',c:'#987b69'},{x:900,y:570,w:240,h:220,name:'BÜFE',c:'#c59a56',shop:true},{x:1710,y:590,w:340,h:220,name:'OTO GALERİ',c:'#748c9b',shop:true},{x:100,y:1120,w:360,h:260,name:'MAHALLE EVLERİ',c:'#a37d68'},{x:900,y:1120,w:300,h:250,name:'PAZAR YERİ',c:'#8c9d68',shop:true},{x:1710,y:1110,w:350,h:270,name:'DEPOLAR',c:'#7c817d'}];
+const npcs=[
+{x:510,y:455,name:'Alper',role:'Yakın arkadaş',shirt:'#426b48',hair:'#171717',line:'Ooo Aytigin! Geldin sonunda. Gel, mahalleyi beraber gezelim.'},
+{x:1050,y:470,name:'Bakkal Nihat',role:'Esnaf',shirt:'#b38a4c',hair:'#28201b',line:'Mahalleye hoş geldin. Büfede her şey var, para varsa tabii.'},
+{x:1220,y:1010,name:'Sude',role:'Mahalleli',shirt:'#8d668f',hair:'#211a25',line:'Merhaba. Ben de buraya yeni taşındım sayılır.'},
+{x:1800,y:480,name:'Kazım Usta',role:'Atölye ustası',shirt:'#56758b',hair:'#28201b',line:'Kaynak işinden anlıyorsan atölyeye uğra, konuşuruz.'},
+{x:430,y:1010,name:'Kaan',role:'Mahalleli',shirt:'#3e6248',hair:'#171717',line:'Alper seni arıyordu, buralardaydı.'},
+{x:1390,y:760,name:'Yağmur',role:'Sude’nin arkadaşı',shirt:'#bd8068',hair:'#30202a',line:'Selam! Sen Aytigin olmalısın, Sude senden bahsetti.'}];
+const missions=[
+['Mahalleye Hoş Geldin','Alper’i bul ve selam ver.','Alper'],
+['Bir Esnafla Tanış','Bakkal Nihat’la konuş.','Bakkal Nihat'],
+['Yeni Komşu','Sude’yle tanış.','Sude'],
+['Atölyenin Yolu','Kazım Usta’yla konuş.','Kazım Usta'],
+['Mahalle Turu','Kaan’dan mahalle hakkında bilgi al.','Kaan'],
+['Eski Dostlar','Alper’e tekrar uğra ve planını dinle.','Alper'],
+['Bir Mesajlık İş','Sude’ye gidip konuşmayı sürdür.','Sude'],
+['Tanışma Halkası','Yağmur’la tanış.','Yağmur'],
+['Dört Kişilik Plan','Alper’le buluşup arkadaş grubunu konuş.','Alper'],
+['Çarşı İşi','Bakkal Nihat’tan mahalledeki gelişmeleri öğren.','Bakkal Nihat'],
+['İlk Mesai','Kazım Usta’yla iş konusunu netleştir.','Kazım Usta'],
+['Küçük Bir Rica','Kaan’ın senden istediğini dinle.','Kaan'],
+['Sude’nin Fikri','Sude’yle gelecek planlarını konuş.','Sude'],
+['Yağmur’un Haberi','Yağmur’dan yeni haberi öğren.','Yağmur'],
+['Alper’in Teklifi','Alper’le çete fikrini değerlendir.','Alper'],
+['Mahalle Toplantısı','Kaan’la buluşup ekibi toparla.','Kaan'],
+['Atölyede Yoğunluk','Kazım Usta’ya atölyede yardım teklif et.','Kazım Usta'],
+['Çarşıda Dedikodu','Nihat’tan rakip mahalle hakkında bilgi al.','Bakkal Nihat'],
+['Birlikte Vakit','Sude’yle konuşup arayı düzelt.','Sude'],
+['Arkadaşın Arkadaşı','Yağmur’la arkadaş grubunu konuş.','Yağmur'],
+['Eksik Parça','Kazım Usta’dan araç tamiri için bilgi al.','Kazım Usta'],
+['Alper’in Sırrı','Alper’le baş başa konuş.','Alper'],
+['Mahallede Gerilim','Kaan’dan yaşananları öğren.','Kaan'],
+['Herkesin Sözü Var','Sude’yle olayları değerlendir.','Sude'],
+['Yeni Bir Başlangıç','Yağmur’la buluşup planı konuş.','Yağmur'],
+['Ekibi Topla','Alper’i bul ve ekibi bir araya getir.','Alper'],
+['Ustanın Desteği','Kazım Usta’yla son hazırlıkları konuş.','Kazım Usta'],
+['Son Haberler','Nihat’tan şehirdeki son durumu öğren.','Bakkal Nihat'],
+['Karar Günü','Kaan’la son kararı değerlendir.','Kaan'],
+['Rhino City','Alper’le buluş ve ana hikâyeyi tamamla.','Alper']
+];
+function missionText(){const m=missions[currentMission];return m?`GÖREV ${currentMission+1} — ${m[0]}<br><span>${m[1]}</span>`:'ANA HİKÂYE TAMAMLANDI';}
+function refreshMission(){const q=document.getElementById('quest');q.innerHTML='<strong>'+missionText().split('<br>')[0]+'</strong><span>'+(missions[currentMission]?.[1]||'Ana hikâye tamamlandı. Serbest dolaşım açık.')+'</span>';}
+function saveGame(){const data={player,money,currentMission,completedMissions,questDone};try{localStorage.setItem('wto_rhino_save_v03',JSON.stringify(data));say('Oyun kaydedildi.');}catch(e){say('Bu tarayıcı kayıt yapmaya izin vermedi.');}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem('wto_rhino_save_v03')||'null');if(!d)return say('Kayıt bulunamadı.');player.x=d.player?.x||420;player.y=d.player?.y||470;money=d.money??250;currentMission=d.currentMission||0;completedMissions=d.completedMissions||[];questDone=!!d.questDone;moneyEl.textContent='₺ '+money;refreshMission();say('Kayıt yüklendi.');}catch(e){say('Kayıt okunamadı.');}}
+function openPhone(){const po=document.getElementById('phoneOverlay'),body=document.getElementById('phoneBody');po.style.display='flex';body.innerHTML=`<p><b>Görev ${Math.min(currentMission+1,30)}/30:</b> ${missions[currentMission]?.[0]||'Tamamlandı'}</p><p>${missions[currentMission]?.[1]||'Ana hikâye tamamlandı.'}</p><button class="secondary" id="missionListBtn">GÖREV LİSTESİ</button><button class="secondary" id="saveBtn">OYUNU KAYDET</button><button class="secondary" id="loadBtn">KAYDI YÜKLE</button><div id="missionList" style="display:none;text-align:left;max-height:35vh;overflow:auto;font-size:12px"></div>`;document.getElementById('missionListBtn').onclick=()=>{const el=document.getElementById('missionList');el.style.display=el.style.display==='none'?'block':'none';el.innerHTML=missions.map((m,i)=>`<p>${i+1}. ${m[0]} ${completedMissions.includes(i)?'✓':(i===currentMission?'← ŞİMDİ':'🔒')}</p>`).join('');};document.getElementById('saveBtn').onclick=saveGame;document.getElementById('loadBtn').onclick=loadGame;}
+const cars=[{x:900,y:455,color:'#b84b3e',name:'Kırmızı sedan'},{x:1540,y:1020,color:'#4b759c',name:'Mavi hatchback'}];
+const trees=[];for(let y=40;y<1550;y+=170)for(let x=40;x<2150;x+=190){if(!roads.some(r=>x>r.x-35&&x<r.x+r.w+35&&y>r.y-35&&y<r.y+r.h+35))trees.push({x,y});}
+function drawBuilding(b){let x=b.x-camera.x,y=b.y-camera.y;if(x<-400||y<-300||x>W+400||y>H+300)return;ctx.fillStyle='#172019';ctx.fillRect(x+8,y+10,b.w,b.h);ctx.fillStyle=b.c;ctx.fillRect(x,y,b.w,b.h);ctx.fillStyle='#3e4a40';ctx.fillRect(x,y,b.w,15);
+for(let wx=18;wx<b.w-20;wx+=55){ctx.fillStyle='#283e46';ctx.fillRect(x+wx,y+34,28,35);ctx.fillStyle='#c5b38b';ctx.fillRect(x+wx+12,y+34,3,35);}ctx.fillStyle='#302b25';ctx.fillRect(x+b.w/2-18,y+b.h-48,36,48);ctx.fillStyle='#f0e4c9';ctx.font='bold 12px system-ui';ctx.textAlign='center';ctx.fillText(b.name,x+b.w/2,y+b.h+18);
+if(b.mosque){ctx.fillStyle='#c7bda3';ctx.beginPath();ctx.arc(x+b.w/2,y+5,48,Math.PI,0);ctx.fill();ctx.fillRect(x+b.w/2-5,y-75,10,75);ctx.fillRect(x+30,y-42,12,95);ctx.fillRect(x+b.w-42,y-42,12,95);}if(b.shop){ctx.fillStyle='#e7d9a9';ctx.fillRect(x+b.w/2-48,y+5,96,24);ctx.fillStyle='#263328';ctx.font='bold 11px system-ui';ctx.fillText('AÇIK',x+b.w/2,y+22);}}
+function drawPerson(wx,wy,shirt,hair,name,isPlayer){let x=wx-camera.x,y=wy-camera.y;ctx.fillStyle='#1a201d';ctx.beginPath();ctx.ellipse(x,y+13,13,6,0,0,Math.PI*2);ctx.fill();ctx.fillStyle=shirt;ctx.fillRect(x-9,y-2,18,22);ctx.fillStyle='#d6ad8c';ctx.beginPath();ctx.arc(x,y-10,9,0,Math.PI*2);ctx.fill();ctx.fillStyle=hair;ctx.beginPath();ctx.arc(x,y-13,10,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(x-10,y-14,5,13);
+if(isPlayer){ctx.fillStyle='#111';ctx.beginPath();ctx.moveTo(x-9,y-17);ctx.lineTo(x+9,y-19);ctx.lineTo(x+3,y-4);ctx.lineTo(x-2,y-10);ctx.fill();ctx.fillStyle='#171717';ctx.fillRect(x-12,y-2,4,17);ctx.fillRect(x+8,y-2,4,17);ctx.fillStyle='#e9e9e9';ctx.fillRect(x-5,y-1,10,2);ctx.fillStyle='#222';ctx.fillRect(x-11,y+5,4,9);ctx.fillRect(x+7,y+5,4,9);}
+ctx.fillStyle='#f4f0df';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText(name,x,y-29);}
+function drawWorld(){ctx.fillStyle='#526b4d';ctx.fillRect(0,0,W,H);for(let y=0;y<world.h;y+=80)for(let x=0;x<world.w;x+=80){ctx.fillStyle=((x+y)/80)%2?'#536d4d':'#58724f';ctx.fillRect(x-camera.x,y-camera.y,80,80);}
+roads.forEach(r=>{ctx.fillStyle='#45494a';ctx.fillRect(r.x-camera.x,r.y-camera.y,r.w,r.h);ctx.fillStyle='#d6c99a';if(r.w>r.h){for(let x=r.x;x<r.x+r.w;x+=70)ctx.fillRect(x-camera.x,r.y+r.h/2-camera.y,35,3);}else{for(let y=r.y;y<r.y+r.h;y+=70)ctx.fillRect(r.x+r.w/2-camera.x,y-camera.y,3,35);}});
+trees.forEach(t=>{let x=t.x-camera.x,y=t.y-camera.y;ctx.fillStyle='#493b2a';ctx.fillRect(x-4,y+5,8,15);ctx.fillStyle='#294a30';ctx.beginPath();ctx.arc(x,y,17,0,Math.PI*2);ctx.fill();ctx.fillStyle='#426d3e';ctx.beginPath();ctx.arc(x-5,y-5,10,0,Math.PI*2);ctx.fill();});
+buildings.forEach(drawBuilding);ctx.fillStyle='#e8e0c6';ctx.font='bold 17px system-ui';ctx.textAlign='left';[['KAVAKLI MAHALLESİ',80,300],['ÇARŞI',850,300],['SANAYİ BÖLGESİ',1680,300],['PAZAR MAHALLESİ',850,1070]].forEach(a=>ctx.fillText(a[0],a[1]-camera.x,a[2]-camera.y));
+cars.forEach(c=>{let x=c.x-camera.x,y=c.y-camera.y;rounded(x-27,y-14,54,28,7,c.color);ctx.fillStyle='#a8c7ce';ctx.fillRect(x-13,y-10,26,20);ctx.fillStyle='#15191a';ctx.fillRect(x-20,y-17,12,5);ctx.fillRect(x+8,y-17,12,5);ctx.fillRect(x-20,y+12,12,5);ctx.fillRect(x+8,y+12,12,5);});
+npcs.forEach(n=>drawPerson(n.x,n.y,n.shirt,n.hair,n.name,false));drawPerson(player.x,player.y,'#17191d','#101014','AYTİGİN',true);}
+function getNearest(){let best=null,d=54;npcs.forEach(n=>{let dd=Math.hypot(n.x-player.x,n.y-player.y);if(dd<d){best={...n,type:'npc'};d=dd;}});cars.forEach(c=>{let dd=Math.hypot(c.x-player.x,c.y-player.y);if(dd<d){best={...c,type:'car'};d=dd;}});return best;}
+function interact(){if(!near){say('Etkileşim için bir NPC veya araca yaklaş.');return;}audioStart();if(near.type==='npc'){voice();say(near.name+': “'+near.line+'”');const m=missions[currentMission];if(m&&near.name===m[2]){completedMissions.push(currentMission);money+=100;moneyEl.textContent='₺ '+money;currentMission++;refreshMission();say('GÖREV TAMAMLANDI • +₺100'+(currentMission===30?' • ANA HİKÂYE BİTTİ!':''));saveGame();}}else{vehicleMode=!vehicleMode;say(vehicleMode?'Araca bindin: '+near.name:'Araçtan indin.');if(vehicleMode){player.x=near.x;player.y=near.y;}}}
+function update(){if(!playing)return;let sp=vehicleMode?3.5:(run?2.9:1.8),dx=0,dy=0;if(keys.up)dy--;if(keys.down)dy++;if(keys.left)dx--;if(keys.right)dx++;let len=Math.hypot(dx,dy)||1;player.x=Math.max(20,Math.min(world.w-20,player.x+dx/len*sp));player.y=Math.max(20,Math.min(world.h-20,player.y+dy/len*sp));camera.x=Math.max(0,Math.min(world.w-W,player.x-W/2));camera.y=Math.max(0,Math.min(world.h-H,player.y-H/2));near=getNearest();const btn=document.getElementById('interact');btn.textContent=near?(near.type==='npc'?'SOHBET ET':(vehicleMode?'İN':'ARACA BİN')):'ETKİLEŞ';btn.style.opacity=near?'1':'.72';}
+function frame(){update();ctx.clearRect(0,0,W,H);drawWorld();requestAnimationFrame(frame);}frame();
+function bind(id,k){let el=document.getElementById(id);const on=e=>{e.preventDefault();keys[k]=true;};const off=e=>{e.preventDefault();keys[k]=false;};el.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>el.addEventListener(ev,off));}
+bind('up','up');bind('down','down');bind('left','left');bind('right','right');const runBtn=document.getElementById('run');runBtn.addEventListener('pointerdown',e=>{e.preventDefault();run=true;});['pointerup','pointercancel','pointerleave'].forEach(ev=>runBtn.addEventListener(ev,()=>run=false));document.getElementById('interact').addEventListener('click',interact);document.getElementById('phoneBtn').addEventListener('click',openPhone);document.getElementById('closePhone').addEventListener('click',()=>document.getElementById('phoneOverlay').style.display='none');
+function showSettings(){overlay.style.display='flex';document.getElementById('startPanel').innerHTML=`<h1>AYARLAR</h1><label class="setting">Oyun ses seviyesi <output id="sfxOut">${Math.round(sfxVol*100)}%</output><input id="sfxRange" type="range" min="0" max="100" value="${Math.round(sfxVol*100)}"></label><label class="setting">Müzik sesi <output id="musicOut">${Math.round(musicVol*100)}%</output><input id="musicRange" type="range" min="0" max="100" value="${Math.round(musicVol*100)}"></label><p>Arka plan müziği oyuna özel, tarayıcı içinde üretilir. Kayıtlar bu cihazın tarayıcısında tutulur.</p><button class="mainbtn" id="back">GERİ DÖN</button>`;document.getElementById('sfxRange').oninput=e=>{sfxVol=e.target.value/100;document.getElementById('sfxOut').textContent=e.target.value+'%';if(sfxGain)sfxGain.gain.value=sfxOn?sfxVol:0;};document.getElementById('musicRange').oninput=e=>{musicVol=e.target.value/100;document.getElementById('musicOut').textContent=e.target.value+'%';if(musicGain)musicGain.gain.value=musicOn?musicVol:0;};document.getElementById('back').onclick=()=>{overlay.style.display=playing?'none':'flex';if(!playing)showStart();};}
+function showStart(){document.getElementById('startPanel').innerHTML=`<h1>WTO:<br><span>RHINO CITY TURKS</span></h1><p><b>Sürüm 0.3.0 Alpha — Hikâye Altyapısı</b><br>30 ana görevlik hikâye iskeleti, telefon menüsü ve kayıt sistemi denemesi.</p><button class="mainbtn" id="play">TAM EKRAN OYNA</button><br><button class="secondary" id="startSettings">AYARLAR</button>`;document.getElementById('play').onclick=startGame;document.getElementById('startSettings').onclick=showSettings;}
+async function startGame(){audioStart();try{if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(e){say('Tam ekran/yatay kilit tarayıcı tarafından desteklenmiyor olabilir. Telefonu elle yatay çevir.');}playing=true;overlay.style.display='none';document.getElementById('quest').style.display='block';refreshMission();say('GÖREV 1: Alper’i bul ve onunla sohbet et.');resize();}
+document.getElementById('settingsBtn').onclick=()=>{if(!playing)return;showSettings();};document.getElementById('play').onclick=startGame;document.getElementById('startSettings').onclick=showSettings;
+window.addEventListener('keydown',e=>{let m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=true;if(e.key==='e'||e.key===' ')interact();if(e.key==='Shift')run=true;});
+window.addEventListener('keyup',e=>{let m={ArrowUp:'up',w:'up',ArrowDown:'down',s:'down',ArrowLeft:'left',a:'left',ArrowRight:'right',d:'right'};if(m[e.key])keys[m[e.key]]=false;if(e.key==='Shift')run=false;});
+document.addEventListener('fullscreenchange',resize);
+})();
+</script>
+</body></html>
